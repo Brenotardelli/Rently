@@ -1,6 +1,6 @@
 import { stays } from "../../data/booking";
-import CardGrid from "../card-grid/CardGrid";
-import SectionTitle from "../section-title/SectionTitle";
+import CardGrid from "../cardGrid/CardGrid";
+import SectionTitle from "../sectionTitle/SectionTitle";
 
 interface StaysProps {
   destination: string;

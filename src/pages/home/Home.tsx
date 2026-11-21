@@ -1,8 +1,8 @@
 import { useState } from "react";
 import Destinations from "../../components/destinations/Destinations";
 import Footer from "../../components/footer/Footer";
-import HeroSection from "../../components/hero-section/HeroSection";
-import MembershipBanner from "../../components/membership-banner/MembershipBanner";
+import HeroSection from "../../components/heroSection/HeroSection";
+import MembershipBanner from "../../components/membershipBanner/MembershipBanner";
 import Stays from "../../components/stays/Stays";
 
 export default function Home() {

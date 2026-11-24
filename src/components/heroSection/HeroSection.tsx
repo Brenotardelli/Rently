@@ -1,6 +1,7 @@
 import SearchForm from "../searchForm/SearchForm";
 import HeroContent from "./heroContent/HeroContent";
 import HeroImage from "./heroImage/HeroImage";
+import HeroSubtitle from "./heroSubtitle/HeroSubtitle";
 
 interface HeroSectionProps {
   onSearch: (destination: string) => void;
@@ -16,7 +17,7 @@ export default function HeroSection({ onSearch }: HeroSectionProps) {
         </div>
 
         <SearchForm onSearch={onSearch} />
-        <p className="mt-4 text-[0.65rem] text-white/65">Over 20,000 handpicked stays. One place to find yours.</p>
+        <HeroSubtitle />
       </div>
     </section>
   );

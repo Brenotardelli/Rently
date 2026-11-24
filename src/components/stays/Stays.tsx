@@ -1,6 +1,7 @@
 import { stays } from "../../data/booking";
 import CardGrid from "../cardGrid/CardGrid";
 import SectionTitle from "../sectionTitle/SectionTitle";
+import Button from "../ui/Button";
 
 interface StaysProps {
   destination: string;
@@ -33,9 +34,9 @@ export default function Stays({ destination }: StaysProps) {
                       {stay.price} <span className="font-normal text-text-muted">/ night</span>
                     </p>
                   </div>
-                  <button type="button" className="shrink-0 rounded-md bg-navy-900 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-brand-600">
+                  <Button type="button" variant="secondary" size="sm">
                     Book Now
-                  </button>
+                  </Button>
                 </div>
               </article>
             ))

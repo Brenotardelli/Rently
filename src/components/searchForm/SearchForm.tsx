@@ -1,4 +1,5 @@
 import type { SubmitEvent } from "react";
+import Button from "../ui/Button";
 
 interface SearchFormProps {
   onSearch: (destination: string) => void;
@@ -42,9 +43,9 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
           <option>4 adults</option>
         </select>
       </label>
-      <button type="submit" className="min-h-11 rounded-md bg-brand-500 px-7 text-sm font-semibold text-white transition-colors hover:bg-brand-600 sm:col-span-2 lg:col-span-1">
+      <Button type="submit" variant="primary" size="md" className="sm:col-span-2 lg:col-span-1">
         Search
-      </button>
+      </Button>
     </form>
   );
 }

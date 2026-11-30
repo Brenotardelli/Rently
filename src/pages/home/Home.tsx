@@ -1,25 +1,19 @@
-import { useState } from "react";
-import Destinations from "../../components/destinations/Destinations";
-import Footer from "../../components/footer/Footer";
+import DestinationList from "../../components/destinations/destinationsList/DestinationList";
 import HeroSection from "../../components/heroSection/HeroSection";
 import MembershipBanner from "../../components/membershipBanner/MembershipBanner";
 import Stays from "../../components/stays/Stays";
 
 export default function Home() {
-  const [destination, setDestination] = useState("");
-
-  function handleSearch(searchDestination: string) {
-    setDestination(searchDestination);
+  function handleSearch() {
     document.querySelector("#stays")?.scrollIntoView({ behavior: "smooth" });
   }
 
   return (
-    <main id="top" className="bg-surface text-navy-900">
+    <div id="top" className="bg-surface text-navy-900">
       <HeroSection onSearch={handleSearch} />
-      <Destinations />
-      <Stays destination={destination} />
+      <DestinationList />
+      <Stays />
       <MembershipBanner />
-      <Footer />
-    </main>
+    </div>
   );
 }

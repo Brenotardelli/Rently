@@ -1,11 +1,13 @@
-import { Header } from "./components/header/Header";
-import Home from "./pages/home/Home";
+import { RouterProvider } from "react-router-dom";
+import { ApiProvider } from "./api/ApiProvider";
+import { router } from "./routes/routes";
 
 export default function App() {
   return (
     <div>
-      <Header />
-      <Home />
+      <ApiProvider>
+        <RouterProvider router={router} />
+      </ApiProvider>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import type { SubmitEvent } from "react";
-import Button from "../ui/Button";
+import Button from "../ui/button/Button";
 
 interface SearchFormProps {
   onSearch: (destination: string) => void;

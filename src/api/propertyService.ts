@@ -31,6 +31,19 @@ export async function getFeaturedDestinations(): Promise<Destination[]> {
   return data;
 }
 
+export async function searchDestinations(searchTerm: string): Promise<Destination[]> {
+  const term = searchTerm.trim();
+  if (!term) {
+    return [];
+  }
+  const { data } = await api.get<Destination[]>("/destinations", {
+    params: {
+      name: `ilike.%${term}%`,
+    },
+  });
+  return data;
+}
+
 export async function getFeaturedProperties(): Promise<PropertyApi[]> {
   const { data } = await api.get<PropertyApi[]>("/properties", {
     params: {

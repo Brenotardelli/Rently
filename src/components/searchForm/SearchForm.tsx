@@ -1,11 +1,18 @@
-import type { SubmitEvent } from "react";
+import type { ChangeEvent, SubmitEvent } from "react";
 import Button from "../ui/button/Button";
 
 interface SearchFormProps {
+  searchTerm: string;
   onSearch: (destination: string) => void;
 }
 
-export default function SearchForm({ onSearch }: SearchFormProps) {
+export default function SearchForm({ searchTerm, onSearch }: SearchFormProps) {
+  function onLocationChange(event: ChangeEvent<HTMLInputElement>) {
+    if (event.currentTarget.value === "") {
+      onSearch("");
+    }
+  }
+
   function handleSearch(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
@@ -20,6 +27,8 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
       <label className="flex min-w-0 flex-col gap-1 px-3 py-2">
         <span className="text-[0.65rem] font-semibold text-text-muted">Where to?</span>
         <input
+          defaultValue={searchTerm}
+          onChange={onLocationChange}
           name="destination"
           type="search"
           placeholder="City or destination"

@@ -1,7 +1,7 @@
 import { createBrowserRouter } from "react-router-dom";
 import Layout from "../components/layout/Layout";
 import Home from "../pages/home/Home";
-import PropertiesOptions from "../pages/propertiesOptions/PropertiesOptions";
+import PropertiesOptionsRoute from "../pages/propertiesOptions/PropertiesOptionsRoute";
 
 export const router = createBrowserRouter([
   {
@@ -10,7 +10,7 @@ export const router = createBrowserRouter([
       { path: "/", element: <Home /> },
       {
         path: "/destinations/:slug",
-        element: <PropertiesOptions />,
+        element: <PropertiesOptionsRoute />,
       },
     ],
   },

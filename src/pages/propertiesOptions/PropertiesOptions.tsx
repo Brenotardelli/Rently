@@ -1,13 +1,14 @@
-import { useParams } from "react-router-dom";
 import SearchResultCard from "../../components/searchResultCard/SearchResultCard";
 import SectionTitle from "../../components/sectionTitle/SectionTitle";
 import Button from "../../components/ui/button/Button";
 import { useProperties } from "../../hooks/useProperties/useProperties";
 
-export default function PropertiesOptions() {
-  const { slug } = useParams<{ slug: string }>();
-  const destinationSlug = slug ?? "";
-  const { data, isPending, isError, error, refetch } = useProperties(destinationSlug);
+type PropertiesOptionsProps = {
+  slug: string;
+};
+
+export default function PropertiesOptions({ slug }: PropertiesOptionsProps) {
+  const { data, isPending, isError, error, refetch } = useProperties(slug);
 
   if (!slug) {
     return <p className="bg-surface px-6 py-16 text-center text-text-muted">Destination not found.</p>;

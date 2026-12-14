@@ -1,3 +1,6 @@
+import { LuUserPlus } from "react-icons/lu";
+import ButtonLink from "../ui/button/ButtonLink";
+
 export default function MembershipBanner() {
   return (
     <section id="deals" className="px-4 pb-12 sm:px-6 lg:px-8">
@@ -8,12 +11,10 @@ export default function MembershipBanner() {
           <p className="mt-2 text-sm text-text-muted">Join Rently and unlock member-only savings on selected stays.</p>
         </div>
 
-        <a
-          href="/register"
-          className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-md bg-navy-900 px-6 text-sm font-semibold text-white transition-colors hover:bg-brand-600"
-        >
+        <ButtonLink to="/register" variant="secondary" className="px-6!">
+          <LuUserPlus size={18} aria-hidden="true" />
           Become a member
-        </a>
+        </ButtonLink>
       </div>
     </section>
   );

@@ -3,30 +3,17 @@ import DestinationList from "../../components/destinations/destinationsList/Dest
 import HeroSection from "../../components/heroSection/HeroSection";
 import MembershipBanner from "../../components/membershipBanner/MembershipBanner";
 import Stays from "../../components/stays/Stays";
+import HomeSearchForm from "./HomeSearchForm";
 
 export default function Home() {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const searchTerm = searchParams.get("destination")?.trim() ?? "";
-
-  function handleSearch(term: string) {
-    const nextParams = new URLSearchParams(searchParams);
-
-    if (!term) {
-      if (nextParams.has("destination")) {
-        nextParams.delete("destination");
-        setSearchParams(nextParams);
-      }
-      return;
-    }
-
-    nextParams.set("destination", term);
-    setSearchParams(nextParams);
-    document.querySelector("#destinations")?.scrollIntoView({ behavior: "smooth" });
-  }
 
   return (
     <div id="top" className="bg-surface text-navy-900">
-      <HeroSection searchTerm={searchTerm} onSearch={handleSearch} />
+      <HeroSection>
+        <HomeSearchForm searchTerm={searchTerm} />
+      </HeroSection>
       <DestinationList searchTerm={searchTerm} />
       <Stays />
       <MembershipBanner />

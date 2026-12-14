@@ -10,14 +10,14 @@ export function Header() {
 
   return (
     <header className="relative z-20 bg-white">
-      <div className="flex h-18 items-center  mx-auto w-full max-w-7xl px-4 justify-between sm:h-20">
+      <div className="flex h-18 items-center mx-auto w-full max-w-7xl px-4 justify-between sm:h-20">
         <Logo />
         <Navigation />
         <Actions />
-        <MobileButtonMenu open={menuOpen} setMenuOpen={setMenuOpen} />
+        <MobileButtonMenu open={menuOpen} onToggle={() => setMenuOpen((open) => !open)} />
       </div>
 
-      {menuOpen && <MenuMobile setMenuOpen={setMenuOpen} />}
+      {menuOpen && <MenuMobile onClose={() => setMenuOpen(false)} />}
     </header>
   );
 }

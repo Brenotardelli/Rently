@@ -34,7 +34,7 @@ export default function PropertiesOptions({ slug }: PropertiesOptionsProps) {
   return (
     <section aria-labelledby="search-results-title" className="bg-surface px-6 py-6 font-body text-navy-900">
       <div className="mx-auto grid max-w-226 gap-6">
-        <SectionTitle>
+        <SectionTitle as="h1" id="search-results-title">
           Stays in {destination.name}, {destination.country}
         </SectionTitle>
         {properties.map((property) => (

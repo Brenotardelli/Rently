@@ -1,9 +1,12 @@
+import { useBookingSearch } from "../booking/useBookingSearch";
 import { LuArrowRight, LuStar } from "react-icons/lu";
 import { formatPrice } from "../../utils/formatPrice";
 import ButtonLink from "../ui/button/ButtonLink";
 import type { PropertyCardProps } from "./propertyCard.type";
 
 export function PropertyCard({ property }: PropertyCardProps) {
+  const search = useBookingSearch();
+
   return (
     <article className="flex flex-col overflow-hidden rounded-lg bg-white shadow-card">
       <img src={property.image_url} alt={property.name} loading="lazy" className="aspect-video w-full object-cover" />
@@ -20,7 +23,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
             {formatPrice(property.price_per_night)} <span className="font-normal text-text-muted">/ night</span>
           </p>
           <ButtonLink
-            to={`/properties/${property.id}`}
+            to={{ pathname: `/properties/${property.id}`, search }}
             variant="secondary"
             size="sm"
             className="ml-auto"

@@ -1,3 +1,4 @@
+import { useBookingSearch } from "../booking/useBookingSearch";
 import { LuArrowRight, LuCheck, LuMapPin } from "react-icons/lu";
 import type { PropertyApi } from "../../types/propertyApi";
 import { formatPrice } from "../../utils/formatPrice";
@@ -25,8 +26,16 @@ export default function SearchResultCard({ property }: { property: PropertyApi }
         </p>
         <p className="text-xs text-text-muted">{property.headline}</p>
         <div className="space-y-1 text-xs text-brand-600 md:text-[13px]">
-          {property.free_cancellation && <p><LuCheck className="inline" aria-hidden="true" /> Free cancellation</p>}
-          {property.pay_later && <p><LuCheck className="inline" aria-hidden="true" /> No prepayment needed</p>}
+          {property.free_cancellation && (
+            <p>
+              <LuCheck className="inline" aria-hidden="true" /> Free cancellation
+            </p>
+          )}
+          {property.pay_later && (
+            <p>
+              <LuCheck className="inline" aria-hidden="true" /> No prepayment needed
+            </p>
+          )}
         </div>
       </div>
       <SearchResultPricing property={property} rating={rating} reviews={reviews} />
@@ -42,6 +51,7 @@ interface SearchResultPricingProps {
 
 function SearchResultPricing({ property, rating, reviews }: SearchResultPricingProps) {
   const nightlyPrice = formatPrice(property.price_per_night);
+  const search = useBookingSearch();
 
   return (
     <div className="space-y-3 md:p-1">
@@ -54,7 +64,7 @@ function SearchResultPricing({ property, rating, reviews }: SearchResultPricingP
         </p>
         <p className="text-[11px] text-text-muted md:text-xs">per night · {property.taxes_included ? "includes taxes" : "taxes may apply"}</p>
       </div>
-      <ButtonLink to={`/properties/${property.id}`} className="w-full">
+      <ButtonLink to={{ pathname: `/properties/${property.id}`, search }} className="w-full">
         See availability
         <LuArrowRight size={16} aria-hidden="true" />
       </ButtonLink>

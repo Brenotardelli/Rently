@@ -18,7 +18,9 @@ function CheckoutDates({ stay }: { stay: StayDates }) {
     return (
       <div className="grid gap-3">
         <StayDateFields stay={stay} />
-        <Button size="sm" variant="outline" disabled={Boolean(stay.error)} onClick={() => setEditing(false)}>Done</Button>
+        <Button size="sm" variant="outline" disabled={Boolean(stay.error)} onClick={() => setEditing(false)}>
+          Done
+        </Button>
       </div>
     );
   }
@@ -39,12 +41,16 @@ function CheckoutDates({ stay }: { stay: StayDates }) {
       <span className="hidden grid-cols-2 gap-4 text-text-muted lg:grid">
         <span className="grid gap-4">
           <span className="text-[11px]">CHECK-IN</span>
-          <time dateTime={stay.checkIn} className="font-heading text-[15px] font-bold text-navy-900">{weekdayDate.format(arrival)}</time>
+          <time dateTime={stay.checkIn} className="font-heading text-[15px] font-bold text-navy-900">
+            {weekdayDate.format(arrival)}
+          </time>
           <span className="text-xs">From 3:00 PM</span>
         </span>
         <span className="grid gap-4">
           <span className="text-[11px]">CHECK-OUT</span>
-          <time dateTime={stay.checkOut} className="font-heading text-[15px] font-bold text-navy-900">{weekdayDate.format(departure)}</time>
+          <time dateTime={stay.checkOut} className="font-heading text-[15px] font-bold text-navy-900">
+            {weekdayDate.format(departure)}
+          </time>
           <span className="text-xs">Until 12:00 PM</span>
         </span>
       </span>
@@ -77,7 +83,10 @@ export default function CheckoutSummary({ property, stay }: CheckoutSummaryProps
       <h2 className="font-heading text-[22px] font-bold lg:text-2xl lg:leading-[1.45]">{property.name}</h2>
       <div className="text-[13px] text-text-muted lg:text-sm">
         {room && <p>{room.name}</p>}
-        <p>{room?.breakfast_included && "Breakfast included · "}2 adults · 1 room</p>
+        <p>
+          {room?.breakfast_included && "Breakfast included · "}
+          {stay.guests} {stay.guests === "1" ? "adult" : "adults"}
+        </p>
       </div>
 
       <CheckoutDates stay={stay} />
@@ -90,8 +99,14 @@ export default function CheckoutSummary({ property, stay }: CheckoutSummaryProps
         </div>
       )}
       <div className="text-xs text-[#12816d] lg:text-[13px]">
-        {property.free_cancellation && <p><LuCheck className="inline" aria-hidden="true" /> Free cancellation</p>}
-        <p className="hidden lg:block"><LuCheck className="inline" aria-hidden="true" /> Best price, thoughtfully chosen</p>
+        {property.free_cancellation && (
+          <p>
+            <LuCheck className="inline" aria-hidden="true" /> Free cancellation
+          </p>
+        )}
+        <p className="hidden lg:block">
+          <LuCheck className="inline" aria-hidden="true" /> Best price, thoughtfully chosen
+        </p>
       </div>
     </aside>
   );

@@ -3,7 +3,7 @@ import DestinationList from "../../components/destinations/destinationsList/Dest
 import HeroSection from "../../components/heroSection/HeroSection";
 import MembershipBanner from "../../components/membershipBanner/MembershipBanner";
 import Stays from "../../components/stays/Stays";
-import HomeSearchForm from "./HomeSearchForm";
+import UrlSearchForm from "../../components/searchForm/UrlSearchForm";
 
 export default function Home() {
   const [searchParams] = useSearchParams();
@@ -12,7 +12,9 @@ export default function Home() {
   return (
     <div id="top" className="bg-surface text-navy-900">
       <HeroSection>
-        <HomeSearchForm searchTerm={searchTerm} />
+        <div className="mt-6 sm:mt-8">
+          <UrlSearchForm scrollTarget="destinations" />
+        </div>
       </HeroSection>
       <DestinationList searchTerm={searchTerm} />
       <Stays />

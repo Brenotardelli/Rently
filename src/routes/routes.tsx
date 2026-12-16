@@ -1,5 +1,6 @@
 import { createBrowserRouter } from "react-router-dom";
 import Layout from "../components/layout/Layout";
+import BookingConfirmation from "../pages/bookingConfirmation/BookingConfirmation";
 import Checkout from "../pages/checkout/Checkout";
 import Destinations from "../pages/destinations/Destinations";
 import Home from "../pages/home/Home";
@@ -24,6 +25,7 @@ export const router = createBrowserRouter([
       },
       { path: "/properties/:id", element: <PropertyDetails /> },
       { path: "/checkout/:id", element: <Checkout /> },
+      { path: "/booking-confirmation", element: <BookingConfirmation /> },
     ],
   },
 ]);

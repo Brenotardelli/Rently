@@ -1,3 +1,5 @@
+import UrlSearchForm from "../../components/searchForm/UrlSearchForm";
+import { useNameFilter } from "../../components/searchForm/useNameFilter";
 import SearchResultCard from "../../components/searchResultCard/SearchResultCard";
 import SectionTitle from "../../components/sectionTitle/SectionTitle";
 import Button from "../../components/ui/button/Button";
@@ -9,6 +11,7 @@ type PropertiesOptionsProps = {
 
 export default function PropertiesOptions({ slug }: PropertiesOptionsProps) {
   const { data, isPending, isError, error, refetch } = useProperties(slug);
+  const properties = useNameFilter(data?.properties ?? [], "hotel");
 
   if (!slug) {
     return <p className="bg-surface px-6 py-16 text-center text-text-muted">Destination not found.</p>;
@@ -29,7 +32,7 @@ export default function PropertiesOptions({ slug }: PropertiesOptionsProps) {
     );
   }
 
-  const { destination, properties } = data;
+  const { destination } = data;
 
   return (
     <section aria-labelledby="search-results-title" className="bg-surface px-6 py-6 font-body text-navy-900">
@@ -37,6 +40,8 @@ export default function PropertiesOptions({ slug }: PropertiesOptionsProps) {
         <SectionTitle as="h1" id="search-results-title">
           Stays in {destination.name}, {destination.country}
         </SectionTitle>
+        <UrlSearchForm searchType="hotel" />
+        {!properties.length && <p role="status" className="text-text-muted">No stays found in {destination.name}.</p>}
         {properties.map((property) => (
           <SearchResultCard key={property.id} property={property} />
         ))}

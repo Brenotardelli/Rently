@@ -3,7 +3,7 @@ import { LuSearch } from "react-icons/lu";
 import { addDays, localToday } from "../../utils/stay";
 import GuestsSelect from "../booking/GuestsSelect";
 import Button from "../ui/button/Button";
-import { Input } from "../ui/form/FormField";
+import Input from "../ui/form/Input";
 
 export type SearchType = "destination" | "hotel";
 

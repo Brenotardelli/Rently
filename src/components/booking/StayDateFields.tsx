@@ -1,5 +1,5 @@
 import type { StayDates } from "../../hooks/useStayDates/useStayDates";
-import { Input } from "../ui/form/FormField";
+import Input from "../ui/form/Input";
 
 export default function StayDateFields({ stay }: { stay: StayDates }) {
   return (

@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { Select } from "../ui/form/FormField";
+import Select from "../ui/form/Select";
 
 type GuestsSelectProps = Pick<ComponentProps<typeof Select>, "label" | "variant" | "defaultValue" | "value" | "onChange">;
 

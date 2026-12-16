@@ -1,3 +1,4 @@
+import { useAuth } from "../../hooks/useAuth/useAuth";
 import { useSearchParams } from "react-router-dom";
 import DestinationList from "../../components/destinations/destinationsList/DestinationList";
 import HeroSection from "../../components/heroSection/HeroSection";
@@ -6,6 +7,7 @@ import Stays from "../../components/stays/Stays";
 import UrlSearchForm from "../../components/searchForm/UrlSearchForm";
 
 export default function Home() {
+  const { user, loading } = useAuth();
   const [searchParams] = useSearchParams();
   const searchTerm = searchParams.get("destination")?.trim() ?? "";
 
@@ -18,7 +20,7 @@ export default function Home() {
       </HeroSection>
       <DestinationList searchTerm={searchTerm} />
       <Stays />
-      <MembershipBanner />
+      {!loading && !user && <MembershipBanner />}
     </div>
   );
 }

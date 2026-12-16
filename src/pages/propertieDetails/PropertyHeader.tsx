@@ -1,7 +1,7 @@
-import { LuHeart, LuMapPin } from "react-icons/lu";
+import { LuMapPin } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import PropertyStars from "../../components/propertyCard/PropertyStars";
-import Button from "../../components/ui/button/Button";
+import FavoriteButton from "../../components/favorites/FavoriteButton";
 import type { PropertyDetailsApi } from "../../types/propertyApi";
 
 export default function PropertyHeader({ property }: { property: PropertyDetailsApi }) {
@@ -43,10 +43,7 @@ export default function PropertyHeader({ property }: { property: PropertyDetails
             {" · "}<a href="#property-location" className="hover:underline">Show on map</a>
           </p>
         </div>
-        <Button disabled variant="outline" className="self-start rounded-xl border-border py-4 font-heading font-bold leading-normal sm:w-68">
-          <LuHeart aria-hidden="true" size={16} />
-          Save this stay
-        </Button>
+        <FavoriteButton property={property} showLabel />
       </div>
     </header>
   );

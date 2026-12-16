@@ -1,13 +1,19 @@
-import { useState } from "react";
+import { useAuth } from "../../hooks/useAuth/useAuth";
+import { addTrip } from "../../services/trips";
+import { updateTravelData } from "../../services/travelStorage";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Button from "../../components/ui/button/Button";
 import type { StayDates } from "../../hooks/useStayDates/useStayDates";
+import type { BookingConfirmationData } from "../../types/bookingConfirmation";
 import type { PropertyDetailsApi } from "../../types/propertyApi";
 import { formatPrice } from "../../utils/formatPrice";
 import { getStayTotal } from "../../utils/stay";
 import GuestDetails, { type GuestErrors } from "./GuestDetails";
 import PaymentDetails from "./PaymentDetails";
 import { panel } from "./checkoutStyles";
+import { getCheckoutRoom } from "./getCheckoutRoom";
+import { validatePayment } from "./paymentValidation";
 
 interface GuestData {
   firstName: string;
@@ -24,13 +30,15 @@ interface CheckoutFieldsProps {
 }
 
 export default function CheckoutFields({ property, stay }: CheckoutFieldsProps) {
+  const { user } = useAuth();
   const navigate = useNavigate();
+  const submitted = useRef(false);
   const [guestErrors, setGuestErrors] = useState<GuestErrors>({});
   const total = getStayTotal(property.price_per_night, stay.nights);
 
   function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (stay.error) return;
+    if (stay.error || submitted.current) return;
 
     const formData = new FormData(event.currentTarget);
     const firstName = String(formData.get("firstName") ?? "").trim();
@@ -59,6 +67,8 @@ export default function CheckoutFields({ property, stay }: CheckoutFieldsProps) 
     }
     if (guestData.phone === "") {
       errors.phone = "Phone number is required.";
+    } else if (!/^\+?\d{7,15}$/.test(guestData.phone)) {
+      errors.phone = "Use 7 to 15 digits with an optional leading +.";
     }
 
     setGuestErrors(errors);
@@ -70,11 +80,54 @@ export default function CheckoutFields({ property, stay }: CheckoutFieldsProps) 
       return;
     }
 
-    void navigate("/booking-confirmation");
+    if (!validatePayment(event.currentTarget)) return;
+
+    submitted.current = true;
+    const room = getCheckoutRoom(property);
+    const reference = Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) =>
+      byte.toString(16).padStart(2, "0")).join("").toUpperCase();
+    const bookingConfirmationData: BookingConfirmationData = {
+      reference: `RNT-${reference}`,
+      email: guestData.email,
+      roomName: room?.name ?? null,
+      breakfastIncluded: room?.breakfast_included ?? false,
+      freeCancellation: property.free_cancellation,
+      propertyId: property.id,
+      propertyName: property.name,
+      imageUrl: property.property_images[0]?.image_url || property.image_url,
+      address: property.address,
+      destination: property.destination?.name ?? null,
+      firstName: guestData.firstName,
+      lastName: guestData.lastName,
+      checkIn: stay.checkIn,
+      checkOut: stay.checkOut,
+      guests: Number(stay.guests),
+      nights: stay.nights,
+      total,
+      currency: property.currency,
+    };
+
+    let saved = false;
+    if (user) {
+      try {
+        updateTravelData(user.id, ({ trips }) => addTrip(trips, bookingConfirmationData));
+        saved = true;
+      } catch {
+        // Still provide a printable confirmation if storage is unavailable.
+      }
+    }
+
+    void navigate("/booking-confirmation", {
+      state: { booking: bookingConfirmationData, owner: user?.id ?? null, saved },
+      replace: true,
+    });
   }
 
   return (
-    <form onSubmit={handleSubmit} className="grid min-w-0 gap-5 lg:col-start-1 lg:row-start-1 lg:gap-6">
+    <form
+      onSubmit={handleSubmit}
+      className="grid min-w-0 gap-5 lg:col-start-1 lg:row-start-1 lg:gap-6 [&_input]:text-[16px] [&_input]:placeholder:text-[12px] [&_input]:placeholder:opacity-50"
+    >
       <GuestDetails errors={guestErrors} />
       <PaymentDetails />
       <section className={panel}>
@@ -86,7 +139,7 @@ export default function CheckoutFields({ property, stay }: CheckoutFieldsProps) 
           {property.free_cancellation ? "Free cancellation is available. " : ""}
           Check the property’s cancellation policy for the dates of your stay.
         </p>
-        <p className="text-xs text-text-muted">By confirming, you agree to RENTLY’s Terms of service, Privacy policy, and the property’s booking conditions.</p>
+        <p className="text-xs text-text-muted">Please review your dates and guest details before confirming.</p>
         <Button disabled={Boolean(stay.error)} type="submit" className="w-full rounded-xl px-4! py-4 font-heading font-bold leading-[normal]">
           Confirm Booking{!stay.error && ` · ${formatPrice(total)}`}
         </Button>

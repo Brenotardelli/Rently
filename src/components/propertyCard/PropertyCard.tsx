@@ -1,3 +1,4 @@
+import FavoriteButton from "../favorites/FavoriteButton";
 import { useBookingSearch } from "../booking/useBookingSearch";
 import { LuArrowRight, LuStar } from "react-icons/lu";
 import { formatPrice } from "../../utils/formatPrice";
@@ -8,7 +9,8 @@ export function PropertyCard({ property }: PropertyCardProps) {
   const search = useBookingSearch();
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-lg bg-white shadow-card">
+    <article className="relative flex flex-col overflow-hidden rounded-lg bg-white shadow-card">
+      <FavoriteButton property={property} />
       <img src={property.image_url} alt={property.name} loading="lazy" className="aspect-video w-full object-cover" />
 
       <div className="flex flex-1 flex-col p-4">

@@ -1,3 +1,4 @@
+import { useAuth } from "../../hooks/useAuth/useAuth";
 import { useEffect } from "react";
 import { LuCheck } from "react-icons/lu";
 import { Link, useParams } from "react-router-dom";
@@ -10,13 +11,14 @@ export default function Checkout() {
   const { id = "" } = useParams();
   const validId = /^[1-9]\d*$/.test(id);
   const { data: property, isPending, isError } = useProperty(validId ? id : "");
+  const { user, loading } = useAuth();
   const stay = useStayDates();
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [id]);
 
-  if (validId && isPending) return <p role="status" className="py-16 text-center text-text-muted">Loading your stay...</p>;
+  if (loading || (validId && isPending)) return <p role="status" className="py-16 text-center text-text-muted">Loading your stay...</p>;
   if (!property) {
     return (
       <div className="space-y-4 py-16 text-center text-navy-900">
@@ -53,7 +55,7 @@ export default function Checkout() {
 
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,768fr)_minmax(360px,416fr)] lg:gap-8">
           <CheckoutSummary property={property} stay={stay} />
-          <CheckoutFields property={property} stay={stay} />
+          <CheckoutFields key={`${property.id}-${user?.id ?? "guest"}`} property={property} stay={stay} />
         </div>
       </div>
     </div>

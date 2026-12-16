@@ -16,12 +16,14 @@ export default function UrlSearchForm({ searchType = "destination", scrollTarget
   function clearTerm() {
     if (!params.has(searchType)) return;
     const next = new URLSearchParams(params);
+    next.delete("page");
     next.delete(searchType);
     setParams(next, { preventScrollReset: true });
   }
 
   function handleSearch(data: SearchData) {
     const next = new URLSearchParams(params);
+    next.delete("page");
     if (data.term) next.set(searchType, data.term);
     else next.delete(searchType);
 

@@ -25,8 +25,9 @@ export async function getPropertiesByDestinationId(destinationId: number): Promi
   return data;
 }
 
-export async function getPropertiesByDestinationSlug(slug: string): Promise<{ destination: Destination; properties: PropertyApi[] }> {
+export async function getPropertiesByDestinationSlug(slug: string): Promise<{ destination: Destination; properties: PropertyApi[] } | null> {
   const destination = await getDestinationBySlug(slug);
+  if (!destination) return null;
   const properties = await getPropertiesByDestinationId(destination.id);
   return { destination, properties };
 }
@@ -91,18 +92,12 @@ export async function getFeaturedProperties(): Promise<PropertyApi[]> {
   return data;
 }
 
-export async function getDestinationBySlug(slug: string): Promise<Destination> {
+export async function getDestinationBySlug(slug: string): Promise<Destination | null> {
   const { data } = await api.get<Destination[]>("/destinations", {
     params: {
       slug: `eq.${slug}`,
     },
   });
 
-  const destination = data[0];
-
-  if (!destination) {
-    throw new Error(`Destination "${slug}" was not found.`);
-  }
-
-  return destination;
+  return data[0] ?? null;
 }

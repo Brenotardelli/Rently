@@ -8,7 +8,7 @@ export default function MembershipBanner() {
         <div>
           <p className="text-[0.65rem] font-bold uppercase tracking-widest text-brand-600">More perks. More possibilities.</p>
           <h2 className="mt-2 text-lg font-semibold">Your next escape, with a little extra.</h2>
-          <p className="mt-2 text-sm text-text-muted">Join Rently and unlock member-only savings on selected stays.</p>
+          <p className="mt-2 text-sm text-text-muted">Join Rently to save your favourite stays and revisit your trips.</p>
         </div>
 
         <ButtonLink to="/register" variant="secondary" className="px-6!">

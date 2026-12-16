@@ -1,3 +1,5 @@
+import Button from "../../components/ui/button/Button";
+import NotFound from "../NotFound";
 import { useParams } from "react-router-dom";
 import { useProperty } from "../../hooks/useProperty/useProperty";
 import PropertyBookingCard from "./PropertyBookingCard";
@@ -12,9 +14,20 @@ const photoClass = "aspect-video h-full min-h-0 w-full rounded-2xl object-cover 
 
 export default function PropertyDetails() {
   const { id = "" } = useParams();
-  const { data: property } = useProperty(id);
+  const validId = /^[1-9]\d*$/.test(id);
+  const { data: property, isPending, isError, refetch } = useProperty(validId ? id : "");
 
-  if (!property) return null;
+  if (!validId) return <NotFound />;
+  if (isPending) return <p role="status" className="p-12 text-center">Loading stay…</p>;
+  if (isError) {
+    return (
+      <div className="grid justify-items-center gap-4 p-12">
+        <p role="alert">Couldn’t load this stay.</p>
+        <Button onClick={() => refetch()}>Try again</Button>
+      </div>
+    );
+  }
+  if (!property) return <NotFound />;
 
   const photos = [...new Map(property.property_images.map((photo) => [photo.image_url, photo])).values()];
   const mainPhoto = photos[0];

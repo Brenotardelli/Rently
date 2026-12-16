@@ -54,7 +54,7 @@ export default function PropertyBookingCard({ property }: { property: PropertyDe
           </ButtonLink>
         </>
       )}
-      <p className="text-xs text-text-muted">You won’t be charged yet.</p>
+      <p className="text-xs text-text-muted">Demo only. You won’t be charged.</p>
       <ul className="text-xs text-[#12816d]">
         {property.free_cancellation && (
           <li>
@@ -62,7 +62,7 @@ export default function PropertyBookingCard({ property }: { property: PropertyDe
           </li>
         )}
         <li>
-          <LuCheck aria-hidden="true" className="inline" /> Secure booking, every step of the way
+          <LuCheck aria-hidden="true" className="inline" /> No real payment required
         </li>
       </ul>
     </aside>

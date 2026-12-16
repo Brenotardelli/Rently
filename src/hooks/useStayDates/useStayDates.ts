@@ -8,7 +8,8 @@ export function useStayDates() {
   const checkIn = hasDates ? (params.get("checkin") ?? "") : addDays(today, 1);
   const checkOut = hasDates ? (params.get("checkout") ?? "") : addDays(checkIn, 3);
   const nights = getNights(checkIn, checkOut);
-  const guests = params.get("guests") ?? "2";
+  const requestedGuests = params.get("guests") ?? "";
+  const guests = /^[1-4]$/.test(requestedGuests) ? requestedGuests : "2";
   const bookingParams = new URLSearchParams({ checkin: checkIn, checkout: checkOut, guests });
 
   function changeDate(field: "checkin" | "checkout", value: string) {

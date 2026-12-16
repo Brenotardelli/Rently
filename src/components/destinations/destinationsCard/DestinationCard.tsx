@@ -1,3 +1,4 @@
+import { useBookingSearch } from "../../booking/useBookingSearch";
 import { Link } from "react-router-dom";
 import type { Destination } from "../../../types/destination";
 
@@ -6,8 +7,9 @@ interface DestinationCardProps {
 }
 
 export default function DestinationCard({ destination }: DestinationCardProps) {
+  const search = useBookingSearch();
   return (
-    <Link to={`/destinations/${destination.slug}`} className="group min-w-0">
+    <Link to={{ pathname: `/destinations/${destination.slug}`, search }} className="group min-w-0">
       <img
         src={destination.image_url}
         alt={destination.name}

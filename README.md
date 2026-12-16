@@ -30,11 +30,6 @@ The app expects an existing populated catalog with the relationships used by [pr
 
 Enable email and password authentication. In [Supabase URL configuration](https://supabase.com/docs/guides/auth/redirect-urls), set the Site URL to the deployed origin and allow these paths on each trusted origin.
 
-- `http://localhost:5173/auth/confirm`
-- `http://localhost:5173/reset-password`
-- `https://YOUR_DOMAIN/auth/confirm`
-- `https://YOUR_DOMAIN/reset-password`
-
 Use the actual Vite port if it changes. Check that the email templates preserve the confirmation link and redirect destination. Test password recovery with an inbox you control.
 
 ## Product flows

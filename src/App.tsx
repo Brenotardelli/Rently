@@ -1,9 +1,13 @@
+import { RouterProvider } from "react-router-dom";
+import { ApiProvider } from "./api/ApiProvider";
+import { router } from "./routes/routes";
+
 export default function App() {
   return (
     <div>
-      <h1>Find your place. Make it yours.</h1>
-      <p>Discover unique stays, beautiful spaces, and unforgettable destinations. Your next getaway starts with Rently.</p>
-      <button>Find your stay</button>
+      <ApiProvider>
+        <RouterProvider router={router} />
+      </ApiProvider>
     </div>
   );
 }

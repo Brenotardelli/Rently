@@ -1,0 +1,23 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@700&display=swap");
+@import "tailwindcss";
+
+@theme {
+  /* Cores */
+  --color-navy-900: #123b50; /* hero, footer, títulos, botão "Become a member" */
+  --color-brand-500: #1ba583; /* botões Register / Search */
+  --color-brand-600: #0f8a6b; /* hover, texto de rating */
+  --color-brand-100: #dfebe6; /* banner de membership */
+  --color-accent-400: #e8b04b; /* eyebrow "LESS ORDINARY. MORE YOU." */
+  --color-surface: #f3f5f4; /* fundo das seções claras */
+  --color-card: #ffffff;
+  --color-border: #e5eae8;
+  --color-text: #133b4f;
+  --color-text-muted: #5b6770;
+
+  /* Tipografia */
+  --font-heading: "Manrope", sans-serif;
+  --font-body: "Inter", sans-serif;
+
+  /* Sombras */
+  --shadow-card: 0 1px 3px rgb(19 59 79 / 0.08);
+}

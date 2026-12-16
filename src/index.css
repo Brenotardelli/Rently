@@ -21,3 +21,17 @@
   /* Sombras */
   --shadow-card: 0 1px 3px rgb(19 59 79 / 0.08);
 }
+
+:focus-visible:not(:where(input, select)) {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+@media print {
+  body header:not(main header), body footer, button, #main ~ *, a[href="#main"] {
+    display: none !important;
+  }
+  main section {
+    break-inside: avoid;
+  }
+}

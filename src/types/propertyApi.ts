@@ -1,3 +1,5 @@
+import type { Destination } from "./destination";
+
 type PropertyType = "hotel" | "apartment" | "villa";
 
 export interface PropertyApi {
@@ -27,4 +29,17 @@ export interface PropertyApi {
   latitude: number | null;
   longitude: number | null;
   location_description: string | null;
+}
+
+export interface PropertyDetailsApi extends PropertyApi {
+  destination: Pick<Destination, "name" | "country" | "slug"> | null;
+  property_images: { image_url: string; alt: string }[];
+  amenities: { code: string; name: string; icon: string }[];
+  reviews: { guest_name: string; guest_country: string; comment: string; stayed_at: string }[];
+  rooms: {
+    name: string;
+    price_per_night: number;
+    breakfast_included: boolean;
+    cancellation_deadline: string | null;
+  }[];
 }

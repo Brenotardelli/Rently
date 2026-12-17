@@ -28,12 +28,16 @@ function isTrip(value: unknown): value is Trip {
 
 export function parseTravelData(raw: string | null): TravelData {
   if (raw === null) return { trips: [], favorites: [] };
-  const data = JSON.parse(raw);
+  return validateTravelData(JSON.parse(raw));
+}
+
+export function validateTravelData(value: unknown): TravelData {
+  const data = value as Partial<TravelData> | null;
   if (!Array.isArray(data?.trips) || !data.trips.every(isTrip) ||
       !Array.isArray(data.favorites) || !data.favorites.every(Number.isSafeInteger)) {
     throw new Error("Invalid travel data");
   }
-  return data;
+  return { trips: data.trips, favorites: data.favorites };
 }
 
 export function addTrip(trips: Trip[], booking: BookingConfirmationData) {

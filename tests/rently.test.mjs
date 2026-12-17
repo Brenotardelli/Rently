@@ -1,3 +1,5 @@
+import { migrateLegacyTravel } from "../src/services/travelStorage.ts";
+import { getRoomError } from "../src/pages/checkout/getCheckoutRoom.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { addDays, getNights, getStayTotal, isCalendarDate } from "../src/utils/stay.ts";
@@ -111,4 +113,37 @@ test("simulated checkout rejects expired cards, invalid lengths and non-numeric 
     if (original) globalThis.HTMLInputElement = original;
     else delete globalThis.HTMLInputElement;
   }
+});
+
+test("legacy import is account scoped and removes only an unchanged, acknowledged record", async (t) => {
+  const key = "rently:travel:v1:alice";
+  const raw = JSON.stringify({ trips: [booking], favorites: [7] });
+  const records = new Map([[key, raw], ["rently:travel:v1:bob", raw]]);
+  const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
+    getItem: (id) => records.get(id) ?? null,
+    removeItem: (id) => records.delete(id),
+  } });
+  t.after(() => {
+    if (original) Object.defineProperty(globalThis, "localStorage", original);
+    else delete globalThis.localStorage;
+  });
+
+  await assert.rejects(migrateLegacyTravel("alice", async () => { throw Error("offline"); }));
+  assert.equal(records.get(key), raw);
+  await migrateLegacyTravel("alice", async () => { records.set(key, raw + " "); });
+  assert.equal(records.get(key), raw + " ");
+  await migrateLegacyTravel("alice", async (owner, data) => {
+    assert.equal(owner, "alice");
+    assert.deepEqual(data, JSON.parse(raw));
+  });
+  assert.equal(records.has(key), false);
+  assert.equal(records.get("rently:travel:v1:bob"), raw);
+  await migrateLegacyTravel("alice", async () => assert.fail("Already imported"));
+});
+
+test("checkout requires a room with enough capacity", () => {
+  assert.ok(getRoomError(undefined, "2"));
+  assert.ok(getRoomError({ max_guests: 2 }, "3"));
+  assert.equal(getRoomError({ max_guests: 2 }, "2"), "");
 });

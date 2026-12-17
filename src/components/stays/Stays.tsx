@@ -9,6 +9,7 @@ export default function Stays() {
     <FeaturedSection
       id="stays"
       title="Good places. Great memories."
+      action={{ label: "View all stays", to: "/stays" }}
       description="A few of our most-loved stays, chosen for the way they make you feel."
       className="scroll-mt-6 pb-14 sm:pb-16"
     >

@@ -20,7 +20,7 @@ const action = "w-full rounded-xl! px-4! py-4! font-heading font-bold! leading-[
 
 export default function BookingConfirmation() {
   const { user, loading } = useAuth();
-  const travelData = useTravelData();
+  const { data: travelData, isPending } = useTravelData();
   const state: { booking: BookingConfirmationData; owner: string | null; saved: boolean } | null = useLocation().state;
   const booking = state?.owner === (user?.id ?? null) ? state?.booking : null;
 
@@ -28,8 +28,8 @@ export default function BookingConfirmation() {
     window.scrollTo(0, 0);
   }, []);
 
-  if (loading) return <p role="status">Loading confirmation…</p>;
-  const status = booking && state?.saved ? getSavedTripStatus(travelData, booking.reference) : "confirmed";
+  if (loading || (user && isPending)) return <p role="status">Loading confirmation…</p>;
+  const status = booking && state?.saved ? getSavedTripStatus(travelData ?? null, booking.reference) : "confirmed";
   const notice = status === "confirmed" ? null : statusMessages[status];
   if (!booking || notice) {
     const { title, message } = notice ?? statusMessages.missing;

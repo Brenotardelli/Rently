@@ -1,3 +1,4 @@
+import { getCheckoutRoom, getRoomError } from "../checkout/getCheckoutRoom";
 import { useEffect } from "react";
 import { LuArrowRight, LuCheck } from "react-icons/lu";
 import BookingPriceSummary from "../../components/booking/BookingPriceSummary";
@@ -14,8 +15,9 @@ const buttonClass = "w-full rounded-xl py-4 font-heading font-bold leading-norma
 export default function PropertyBookingCard({ property }: { property: PropertyDetailsApi }) {
   const stay = useStayDates();
   const city = property.destination?.name;
-  const room = property.rooms.find((room) => room.price_per_night === property.price_per_night);
+  const room = getCheckoutRoom(property);
   const nightlyPrice = formatPrice(property.price_per_night);
+  const capacityError = getRoomError(room, stay.guests);
 
   useEffect(() => {
     if (window.location.hash === "#property-booking-title") {
@@ -40,7 +42,8 @@ export default function PropertyBookingCard({ property }: { property: PropertyDe
 
       <GuestsSelect label="Adults" value={stay.guests} onChange={(e) => stay.changeGuests(e.target.value)} />
 
-      {stay.error ? (
+      {capacityError && <p role="alert" className="text-sm text-red-700">{capacityError}</p>}
+      {stay.error || capacityError ? (
         <Button disabled className={buttonClass + " opacity-50"}>
           Book Now
           <LuArrowRight size={16} aria-hidden="true" />

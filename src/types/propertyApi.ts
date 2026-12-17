@@ -37,6 +37,8 @@ export interface PropertyDetailsApi extends PropertyApi {
   amenities: { code: string; name: string; icon: string }[];
   reviews: { guest_name: string; guest_country: string; comment: string; stayed_at: string }[];
   rooms: {
+    id: number;
+    max_guests: number;
     name: string;
     price_per_night: number;
     breakfast_included: boolean;

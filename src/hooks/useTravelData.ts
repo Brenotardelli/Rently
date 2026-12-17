@@ -1,24 +1,40 @@
-import { useMemo, useSyncExternalStore } from "react";
-import { readTravelData, subscribeToTravelData } from "../services/travelStorage";
-import { parseTravelData } from "../services/trips";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { fetchTravel, importTravel } from "../api/travelService";
+import { migrateLegacyTravel } from "../services/travelStorage";
 import { useAuth } from "./useAuth/useAuth";
 
 export function useTravelData() {
   const { user } = useAuth();
-  const raw = useSyncExternalStore(subscribeToTravelData, () => {
-    try {
-      return user ? readTravelData(user.id) : null;
-    } catch {
-      return undefined;
-    }
+  const owner = user?.id;
+  return useQuery({
+    queryKey: ["travel", owner],
+    enabled: Boolean(owner),
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+    queryFn: async () => {
+      if (!owner) throw new Error("Sign in required");
+      let importFailed = false;
+      try {
+        await migrateLegacyTravel(owner, importTravel);
+      } catch {
+        importFailed = true;
+      }
+      return { ...await fetchTravel(owner), importFailed };
+    },
   });
+}
 
-  return useMemo(() => {
-    try {
-      if (raw !== undefined) return parseTravelData(raw);
-    } catch {
-      // Preserve malformed records instead of silently overwriting them.
-    }
-    return null;
-  }, [raw]);
+export function useTravelMutation<T, R>(operation: (owner: string, input: T) => Promise<R>) {
+  const { user } = useAuth();
+  const client = useQueryClient();
+  const owner = user?.id;
+  return useMutation({
+    mutationFn: (input: T) => {
+      if (!owner) throw new Error("Sign in required");
+      return operation(owner, input);
+    },
+    retry: false,
+    gcTime: 0,
+    onSuccess: () => client.invalidateQueries({ queryKey: ["travel", owner] }),
+  });
 }

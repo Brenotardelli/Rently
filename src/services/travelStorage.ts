@@ -1,25 +1,10 @@
-import { parseTravelData, type TravelData } from "./trips";
+import { parseTravelData, type TravelData } from "./trips.ts";
 
-const storageKey = (userId: string) => `rently:travel:v1:${userId}`;
-const changeEvent = "rently:travel";
-
-export function subscribeToTravelData(refresh: () => void) {
-  window.addEventListener(changeEvent, refresh);
-  window.addEventListener("storage", refresh);
-  return () => {
-    window.removeEventListener(changeEvent, refresh);
-    window.removeEventListener("storage", refresh);
-  };
-}
-
-export function readTravelData(userId: string) {
-  return localStorage.getItem(storageKey(userId));
-}
-
-export function updateTravelData<T>(userId: string, change: (data: TravelData) => T) {
-  const data = parseTravelData(readTravelData(userId));
-  const result = change(data);
-  localStorage.setItem(storageKey(userId), JSON.stringify(data));
-  window.dispatchEvent(new Event(changeEvent));
-  return result;
+// One-way upgrade. Never upload another account's data or discard a failed import.
+export async function migrateLegacyTravel(owner: string, upload: (owner: string, data: TravelData) => Promise<void>) {
+  const key = `rently:travel:v1:${owner}`;
+  const raw = localStorage.getItem(key);
+  if (raw === null) return;
+  await upload(owner, parseTravelData(raw));
+  if (localStorage.getItem(key) === raw) localStorage.removeItem(key);
 }

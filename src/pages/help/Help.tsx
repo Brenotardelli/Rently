@@ -2,9 +2,9 @@ import ButtonLink from "../../components/ui/button/ButtonLink";
 
 const answers = [
   ["Can I book as a guest?", "Yes. This portfolio simulates bookings and payments. Use test card details only. No reservation is sent to a hotel. You can print your summary or save it as a PDF."],
-  ["Where are my trips?", "Sign in before checkout to save a trip. Trips and favorites stay in this browser on this device. Clearing site data removes them. Avoid shared devices."],
-  ["How do I cancel?", "Open My bookings and select Cancel stay before the check-in date. This only changes your local simulation."],
-  ["What happens to my data?", "Supabase Auth handles account registration and sign-in. The demo stores trip summaries and favorite hotel IDs locally. It does not send card details to a payment provider."],
+  ["Where are my trips?", "Sign in before checkout to save a trip. Your trips and favorites sync across devices when you use the same account."],
+  ["How do I cancel?", "Open My bookings and select Cancel stay before the check-in date. This only changes your simulated booking."],
+  ["What happens to my data?", "Supabase Auth handles account registration and sign-in. The demo saves trip summaries and favorite hotel IDs in your Supabase account. It does not send card details to a payment provider."],
 ];
 
 export default function Help() {

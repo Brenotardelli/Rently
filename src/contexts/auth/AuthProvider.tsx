@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
+import { queryClient } from "../../lib/queryClient";
 import { AuthContext } from "./AuthContext";
 
 async function signOut() {
@@ -20,6 +21,10 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
       if (!active) return;
       const { data } = supabase.auth.onAuthStateChange((event, session) => {
         if (!active) return;
+        queryClient.removeQueries({
+          queryKey: ["travel"],
+          predicate: (query) => query.queryKey[1] !== session?.user.id,
+        });
         setUser(session?.user ?? null);
         if (event === "PASSWORD_RECOVERY") setRecovery(true);
         if (event === "SIGNED_OUT" || event === "USER_UPDATED") setRecovery(false);

@@ -64,7 +64,7 @@ export default function Register() {
         description="Tell us a little about yourself to get started."
         submitLabel={registration.isPending ? "Creating account…" : "Create account"}
         submitIcon={LuUserPlus}
-        note="This is a demo. Trips and favorites are saved only in this browser."
+        note="This is a demo. Trips and favorites sync across devices when you sign in."
       >
         {registration.error && (
           <p role="alert" className="text-sm text-red-700">{registrationErrorMessage(registration.error)}</p>

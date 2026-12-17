@@ -16,6 +16,7 @@ export default function DestinationList({ searchTerm }: DestinationListProps) {
   return (
     <FeaturedSection
       id="destinations"
+      action={{ label: "View all destinations", to: "/destinations" }}
       title={hasSearch ? `Destinations matching “${searchTerm}”` : "Somewhere you'll love"}
       description={hasSearch ? undefined : "Old favorites. New discoveries. Where will you go next?"}
       className="py-12 sm:py-16"

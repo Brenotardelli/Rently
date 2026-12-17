@@ -42,7 +42,7 @@ export async function getPropertyById(id: string): Promise<PropertyDetailsApi | 
         "property_images(image_url,alt)",
         "amenities(code,name,icon)",
         "reviews(guest_name,guest_country,comment,stayed_at)",
-        "rooms(name,price_per_night,breakfast_included,cancellation_deadline)",
+        "rooms(id,max_guests,name,price_per_night,breakfast_included,cancellation_deadline)",
       ].join(","),
       "property_images.order": "sort_order.asc,id.asc",
       "amenities.order": "id.asc",

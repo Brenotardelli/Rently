@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import ButtonLink from "../../components/ui/button/ButtonLink";
 import { useAuth } from "../../hooks/useAuth/useAuth";
-import { useTravelData } from "../../hooks/useTravelData";
+import { useTravelData, useTravelMutation } from "../../hooks/useTravelData";
 import { groupTrips } from "../../services/trips";
-import { updateTravelData } from "../../services/travelStorage";
+import { cancelStay } from "../../api/travelService";
 import { localToday } from "../../utils/stay";
 import BookingCard from "./BookingCard";
 import DashboardSidebar from "./DashboardSidebar";
@@ -13,11 +13,11 @@ import SavedStays from "../../components/favorites/SavedStays";
 
 export default function Dashboard() {
   const { user } = useAuth();
-  const data = useTravelData();
-  const [failed, setFailed] = useState(false);
+  const { data, isPending, isError, refetch } = useTravelData();
+  const cancellation = useTravelMutation(cancelStay);
   useEffect(() => {
     if (window.location.hash === "#favorites") document.getElementById("favorites")?.scrollIntoView();
-  }, []);
+  }, [isPending]);
   if (!user) return null;
   const firstName = String(user.user_metadata.first_name || "");
   const name = [firstName, user.user_metadata.last_name].filter(Boolean).join(" ") || user.email;
@@ -25,17 +25,10 @@ export default function Dashboard() {
   const { upcoming, past, cancelled } = groupTrips(data?.trips ?? [], today);
 
   function cancel(reference: string) {
-    if (!user) return;
-    try {
-      updateTravelData(user.id, ({ trips }) => {
-        const trip = trips.find((item) => item.reference === reference);
-        if (trip && trip.checkIn > localToday()) trip.cancelled = true;
-      });
-      setFailed(false);
-      document.getElementById("bookings")?.focus({ preventScroll: true });
-    } catch {
-      setFailed(true);
-    }
+    if (cancellation.isPending) return;
+    cancellation.mutate(reference, {
+      onSuccess: () => document.getElementById("bookings")?.focus({ preventScroll: true }),
+    });
   }
 
   return (
@@ -46,8 +39,16 @@ export default function Dashboard() {
           <h1 className="wrap-anywhere font-heading text-[32px] leading-[1.4] font-bold sm:text-[40px]">
             Welcome back{firstName && `, ${firstName}`}.
           </h1>
-          <p className="text-text-muted">Your simulated trips and favorites are saved only in this browser.</p>
-          {(!data || failed) && <p role="alert">Couldn’t access your saved data. Check your browser storage settings.</p>}
+          <p className="text-text-muted">Your simulated trips and favorites sync across devices.</p>
+          {isPending && <p role="status">Loading your trips and favorites…</p>}
+          {(isError || data?.importFailed) && (
+            <p role="alert">
+              {isError ? "Couldn’t refresh your trips and favorites." : "Some older data is still on this device. We couldn’t import it."}{" "}
+              <button type="button" className="underline" onClick={() => void refetch()}>Try again</button>
+            </p>
+          )}
+          {cancellation.isPending && <p role="status">Cancelling your stay…</p>}
+          {cancellation.isError && <p role="alert">Couldn’t cancel this stay. Check the arrival date and try again.</p>}
           {data && (
             <>
               <DashboardStats upcoming={upcoming.length} past={past.length} favorites={data.favorites.length} />

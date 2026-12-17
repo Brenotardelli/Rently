@@ -1,8 +1,8 @@
 import { useAuth } from "../../hooks/useAuth/useAuth";
-import { addTrip } from "../../services/trips";
-import { updateTravelData } from "../../services/travelStorage";
+import { bookStay } from "../../api/travelService";
+import { useTravelMutation } from "../../hooks/useTravelData";
 import { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Button from "../../components/ui/button/Button";
 import type { StayDates } from "../../hooks/useStayDates/useStayDates";
 import type { BookingConfirmationData } from "../../types/bookingConfirmation";
@@ -12,7 +12,7 @@ import { getStayTotal } from "../../utils/stay";
 import GuestDetails, { type GuestErrors } from "./GuestDetails";
 import PaymentDetails from "./PaymentDetails";
 import { panel } from "./checkoutStyles";
-import { getCheckoutRoom } from "./getCheckoutRoom";
+import { getCheckoutRoom, getRoomError } from "./getCheckoutRoom";
 import { validatePayment } from "./paymentValidation";
 
 interface GuestData {
@@ -36,9 +36,17 @@ export default function CheckoutFields({ property, stay }: CheckoutFieldsProps) 
   const [guestErrors, setGuestErrors] = useState<GuestErrors>({});
   const total = getStayTotal(property.price_per_night, stay.nights);
 
+  const room = getCheckoutRoom(property);
+  const retry = useRef<{ key: string; reference: string } | null>(null);
+  const booking = useTravelMutation((owner, details: BookingConfirmationData) => {
+    if (!room) throw new Error("Missing room");
+    return bookStay(owner, room.id, details);
+  });
+  const roomError = getRoomError(room, stay.guests);
+
   function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (stay.error || submitted.current) return;
+    if (stay.error || roomError || submitted.current) return;
 
     const formData = new FormData(event.currentTarget);
     const firstName = String(formData.get("firstName") ?? "").trim();
@@ -83,11 +91,14 @@ export default function CheckoutFields({ property, stay }: CheckoutFieldsProps) 
     if (!validatePayment(event.currentTarget)) return;
 
     submitted.current = true;
-    const room = getCheckoutRoom(property);
-    const reference = Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) =>
-      byte.toString(16).padStart(2, "0")).join("").toUpperCase();
+    const key = JSON.stringify([room?.id, stay.checkIn, stay.checkOut, stay.guests, total]);
+    if (retry.current?.key !== key) {
+      const reference = Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) =>
+        byte.toString(16).padStart(2, "0")).join("").toUpperCase();
+      retry.current = { key, reference: `RNT-${reference}` };
+    }
     const bookingConfirmationData: BookingConfirmationData = {
-      reference: `RNT-${reference}`,
+      reference: retry.current.reference,
       email: guestData.email,
       roomName: room?.name ?? null,
       breakfastIncluded: room?.breakfast_included ?? false,
@@ -107,19 +118,17 @@ export default function CheckoutFields({ property, stay }: CheckoutFieldsProps) 
       currency: property.currency,
     };
 
-    let saved = false;
-    if (user) {
-      try {
-        updateTravelData(user.id, ({ trips }) => addTrip(trips, bookingConfirmationData));
-        saved = true;
-      } catch {
-        // Still provide a printable confirmation if storage is unavailable.
-      }
+    function confirm() {
+      void navigate("/booking-confirmation", {
+        state: { booking: bookingConfirmationData, owner: user?.id ?? null, saved: Boolean(user) },
+        replace: true,
+      });
     }
 
-    void navigate("/booking-confirmation", {
-      state: { booking: bookingConfirmationData, owner: user?.id ?? null, saved },
-      replace: true,
+    if (!user) return confirm();
+    booking.mutate(bookingConfirmationData, {
+      onSuccess: confirm,
+      onError: () => { submitted.current = false; },
     });
   }
 
@@ -140,8 +149,15 @@ export default function CheckoutFields({ property, stay }: CheckoutFieldsProps) 
           Check the property’s cancellation policy for the dates of your stay.
         </p>
         <p className="text-xs text-text-muted">Please review your dates and guest details before confirming.</p>
-        <Button disabled={Boolean(stay.error)} type="submit" className="w-full rounded-xl px-4! py-4 font-heading font-bold leading-[normal]">
-          Confirm Booking{!stay.error && ` · ${formatPrice(total)}`}
+        {roomError && (
+          <p role="alert">
+            {roomError}{" "}
+            <Link className="underline" to={`/properties/${property.id}?${stay.search}#property-booking-title`}>Edit stay</Link>
+          </p>
+        )}
+        {booking.isError && <p role="alert">We couldn’t verify your booking. Check My bookings before trying again.</p>}
+        <Button disabled={Boolean(stay.error || roomError || booking.isPending)} type="submit" className="w-full rounded-xl px-4! py-4 font-heading font-bold leading-[normal]">
+          {booking.isPending ? "Saving…" : "Confirm Booking"}{!stay.error && ` · ${formatPrice(total)}`}
         </Button>
       </section>
     </form>
